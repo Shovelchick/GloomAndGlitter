@@ -200,7 +200,7 @@ internal sealed class AutoPilot
     public void AfterDraw(Scene scene)
     {
         if (_shot == null) return;
-        PngWriter.Save(_g.GrabFrame(), Path.Combine(_dir, _shot + ".png"), 2);
+        PngWriter.Save(_g.GrabFrame(), Path.Combine(_dir, _shot + ".png"), _g.IsFancy ? 1 : 2);
         Console.WriteLine($"captured {_shot}");
         _shot = null;
     }

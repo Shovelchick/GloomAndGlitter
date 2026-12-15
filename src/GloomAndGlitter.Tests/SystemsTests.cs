@@ -4,6 +4,7 @@ using GloomAndGlitter.Entities;
 using GloomAndGlitter.Items;
 using GloomAndGlitter.Save;
 using GloomAndGlitter.World;
+using Microsoft.Xna.Framework;
 
 namespace GloomAndGlitter.Tests;
 
@@ -16,6 +17,43 @@ public class SystemsTests
         Assert.Equal("crop", s.Inventory.Equipped[EquipSlot.Weapon]);
         Assert.Equal("jacket", s.Inventory.Equipped[EquipSlot.Body]);
         Assert.Equal(2, s.Inventory.Count("rose"));
+    }
+
+    [Fact]
+    public void LuxHasOneAirJumpAndRecoversItWhenLanding()
+    {
+        const float dt = 1f / 60f;
+        var player = new Player();
+        var motor = player.Motor;
+        var map = new PracticeFloor();
+        player.Spawn(new Vector2(64, Level.Tile * 10));
+        motor.Step(default, dt, map);
+        var press = new MotorInput { JumpPressed = true, JumpHeld = true };
+        motor.Step(press, dt, map);
+        Assert.True(motor.Jumped);
+        motor.Step(new MotorInput { JumpHeld = true }, dt, map);
+        Assert.False(motor.DoubleJumped);
+        motor.Step(default, dt, map);
+        motor.Step(press, dt, map);
+        Assert.True(motor.DoubleJumped);
+        motor.Step(default, dt, map);
+        motor.Step(press, dt, map);
+        Assert.False(motor.DoubleJumped);
+
+        for (int step = 0; step < 150 && !motor.OnGround; step++)
+            motor.Step(default, dt, map);
+        Assert.True(motor.OnGround);
+        motor.Step(press, dt, map);
+        motor.Step(default, dt, map);
+        motor.Step(press, dt, map);
+        Assert.True(motor.DoubleJumped);
+    }
+
+    private sealed class PracticeFloor : ICollisionMap
+    {
+        public int Width => 20;
+        public int Height => 12;
+        public TileType GetTile(int tx, int ty) => ty >= 10 ? TileType.Solid : TileType.Empty;
     }
 
     [Fact]
@@ -112,7 +150,7 @@ public class SystemsTests
     }
 
     [Fact]
-    public void AbilitiesAreAwardedInProgressionOrder()
+    public void BossRewardsKeepTheirProgressionOrder()
     {
         string Giver(string item) => BossDefs.All.Values.Single(b => b.Rewards.Contains(item)).Id;
         Assert.Equal("morrowgrave", Giver("sashay"));

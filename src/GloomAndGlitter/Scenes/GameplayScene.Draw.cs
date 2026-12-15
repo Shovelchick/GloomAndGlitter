@@ -16,22 +16,49 @@ public sealed partial class GameplayScene
     {
         var gd = Game.GraphicsDevice;
         var a = Game.Assets;
-        var view = Cam.View();
+        var fancy = a.Fancy;
+        var presentation = Game.RenderTransform;
+        var view = fancy is null ? Cam.View() : Cam.SmoothView() * presentation;
+        var sampler = fancy is null ? SamplerState.PointClamp : SamplerState.LinearClamp;
+        EnsureTargets();
         _lights.Clear();
 
         // ---- 1. the scene itself
         gd.SetRenderTarget(_sceneRt);
         gd.Clear(Area.SkyBottom);
-        var (tiles, far, mid) = a.Area(Area.Id);
-        sb.Begin(samplerState: SamplerState.PointWrap);
-        DrawParallax(sb, far, 0.12f, new Color(150, 140, 160));
-        DrawParallax(sb, mid, 0.35f, new Color(170, 160, 180));
+        Texture2D tiles;
+        if (fancy is null)
+        {
+            var area = a.Area(Area.Id);
+            tiles = area.tiles;
+            sb.Begin(samplerState: SamplerState.PointWrap);
+            DrawParallax(sb, area.far, 0.12f, new Color(150, 140, 160));
+            DrawParallax(sb, area.mid, 0.35f, new Color(170, 160, 180));
+        }
+        else
+        {
+            tiles = fancy.Tiles(Area);
+            sb.Begin(samplerState: sampler, transformMatrix: presentation);
+            fancy.DrawBackdrop(sb, Area.Id, Cam.Position, Time);
+        }
         sb.End();
 
-        sb.Begin(samplerState: SamplerState.PointClamp, transformMatrix: view);
-        DrawTiles(sb, tiles);
+        sb.Begin(samplerState: sampler, transformMatrix: view);
+        DrawTiles(sb, tiles, fancy is not null);
         DrawProps(sb, a);
-        foreach (var p in Pickups) p.Draw(sb, a, Time);
+        if (fancy is not null && Pickups.Count > 0)
+        {
+            // Inventory art is pixel-aligned even when the world uses filtered photo textures.
+            sb.End();
+            sb.Begin(samplerState: SamplerState.PointClamp, transformMatrix: view);
+            foreach (var pickup in Pickups) pickup.Draw(sb, a, Time);
+            sb.End();
+            sb.Begin(samplerState: sampler, transformMatrix: view);
+        }
+        else
+        {
+            foreach (var pickup in Pickups) pickup.Draw(sb, a, Time);
+        }
         foreach (var e in Enemies) e.Draw(sb, a, Time);
         Boss?.Draw(sb, a, Time);
         DrawAttack(sb, a);
@@ -44,12 +71,18 @@ public sealed partial class GameplayScene
         CollectLights();
         gd.SetRenderTarget(_lightRt);
         var ambient = Game.Settings.Lighting ? ColorUtil.Mul(Area.Ambient, 1.25f) : Color.White;
+        if (fancy is not null && Game.Settings.Lighting)
+            ambient = ColorUtil.Lerp(ambient, new Color(174, 171, 192), 0.62f);
         gd.Clear(ambient);
         if (Game.Settings.Lighting)
         {
             sb.Begin(blendState: BlendState.Additive, samplerState: SamplerState.LinearClamp, transformMatrix: view);
             foreach (var (pos, radius, color) in _lights)
+            {
                 sb.Draw(a.Light, pos, null, color, 0, new Vector2(64), radius / 64f, SpriteEffects.None, 0);
+                if (fancy is not null)
+                    FancyArt.Disc(sb, a.Light, pos, new Vector2(radius * 0.88f, radius * 1.18f), color * 0.64f);
+            }
             sb.End();
         }
 
@@ -68,13 +101,16 @@ public sealed partial class GameplayScene
             sb.Draw(a.Light, Player.Center, null, ColorUtil.Rainbow(Time * 2) * 0.35f, 0, new Vector2(64), 0.5f, SpriteEffects.None, 0);
         sb.End();
 
-        sb.Begin(samplerState: SamplerState.PointClamp);
-        // drifting fog
-        for (int i = 0; i < 3; i++)
+        sb.Begin(samplerState: sampler, transformMatrix: presentation);
+        if (fancy is not null) fancy.DrawAtmosphere(sb, a, Area, Cam.Position, Time, Game.Settings.Lighting);
+        else
         {
-            float x = (Time * (6 + i * 4) - Cam.Position.X * (0.5f + i * 0.2f)) % 256;
-            sb.Draw(a.Light, new Rectangle((int)x - 256 + i * 90, VH - 80 + i * 14, 520, 90), Area.Fog * 0.10f);
-            sb.Draw(a.Light, new Rectangle((int)x + 256 + i * 90 - 260, VH - 90 + i * 10, 520, 90), Area.Fog * 0.08f);
+            for (int i = 0; i < 3; i++)
+            {
+                float x = (Time * (6 + i * 4) - Cam.Position.X * (0.5f + i * 0.2f)) % 256;
+                sb.Draw(a.Light, new Rectangle((int)x - 256 + i * 90, VH - 80 + i * 14, 520, 90), Area.Fog * 0.10f);
+                sb.Draw(a.Light, new Rectangle((int)x + 256 + i * 90 - 260, VH - 90 + i * 10, 520, 90), Area.Fog * 0.08f);
+            }
         }
         sb.Draw(a.Vignette, Vector2.Zero, Color.White);
         sb.End();
@@ -91,11 +127,30 @@ public sealed partial class GameplayScene
         sb.End();
 
         // ---- 4. HUD and overlays
-        sb.Begin(samplerState: SamplerState.PointClamp);
+        sb.Begin(samplerState: SamplerState.PointClamp, transformMatrix: presentation);
         DrawHud(sb, a);
         _overlay?.Draw(sb);
         if (_fade > 0) Ui.Rect(sb, a, new Rectangle(0, 0, VW, VH), Color.Black * _fade);
         sb.End();
+    }
+
+    private void EnsureTargets()
+    {
+        int width = Game.Final.Width, height = Game.Final.Height;
+        if (_sceneRt.Width == width && _sceneRt.Height == height) return;
+        var gd = Game.GraphicsDevice;
+        var scene = new RenderTarget2D(gd, width, height);
+        RenderTarget2D light;
+        try { light = new RenderTarget2D(gd, width, height); }
+        catch
+        {
+            scene.Dispose();
+            throw;
+        }
+        _sceneRt.Dispose();
+        _lightRt.Dispose();
+        _sceneRt = scene;
+        _lightRt = light;
     }
 
     private void DrawParallax(SpriteBatch sb, Texture2D tex, float factor, Color tint)
@@ -106,7 +161,7 @@ public sealed partial class GameplayScene
         sb.Draw(tex, new Rectangle(0, oy, VW, tex.Height), new Rectangle(ox, 0, VW, tex.Height), tint);
     }
 
-    private void DrawTiles(SpriteBatch sb, Texture2D tiles)
+    private void DrawTiles(SpriteBatch sb, Texture2D tiles, bool fancy)
     {
         int x0 = Math.Max(0, (int)(Cam.Position.X / 16) - 1), x1 = Math.Min(Level.Width - 1, (int)((Cam.Position.X + VW) / 16) + 1);
         int y0 = Math.Max(0, (int)(Cam.Position.Y / 16) - 1), y1 = Math.Min(Level.Height - 1, (int)((Cam.Position.Y + VH) / 16) + 1);
@@ -126,9 +181,18 @@ public sealed partial class GameplayScene
                     TileType.Barrier => TileArt.Id.Barrier,
                     _ => null,
                 };
-                if (id is { } tid) sb.Draw(tiles, dest, TileArt.Source(tid), Color.White);
+                if (id is { } tid)
+                {
+                    if (fancy && t == TileType.Veil)
+                    {
+                        float pulse = 0.37f + 0.20f * MathF.Sin(Time * 3.5f - y * 0.64f);
+                        sb.Draw(tiles, dest, FancyArt.TileSource(TileArt.Id.VeilA), Color.White * (0.78f + pulse * 0.22f));
+                        FancyArt.Disc(sb, Game.Assets.Light, dest.Center.ToVector2(), new Vector2(25, 22), new Color(192, 119, 244, 0) * pulse);
+                    }
+                    else sb.Draw(tiles, dest, fancy ? FancyArt.TileSource(tid) : TileArt.Source(tid), Color.White);
+                }
                 else if (raw == TileType.Barrier)
-                    sb.Draw(tiles, dest, TileArt.Source(TileArt.Id.Barrier), Color.White * 0.15f); // raised portcullis ghost
+                    sb.Draw(tiles, dest, fancy ? FancyArt.TileSource(TileArt.Id.Barrier) : TileArt.Source(TileArt.Id.Barrier), Color.White * 0.15f);
             }
     }
 
@@ -144,6 +208,38 @@ public sealed partial class GameplayScene
 
     private void DrawProps(SpriteBatch sb, Assets a)
     {
+        if (a.Fancy is { } fancy)
+        {
+            foreach (var m in Level.Markers)
+            {
+                float wave = MathF.Sin(Time * 5.5f + m.X);
+                switch (m.Code)
+                {
+                    case 't':
+                        var torch = m.Feet - new Vector2(0, 2);
+                        fancy.DrawProp(sb, FancyArt.Prop.Torch, torch, 19 + wave * 0.65f, Color.White, wave * 0.038f);
+                        if (Game.Settings.Lighting)
+                            FancyArt.Disc(sb, a.Light, torch - new Vector2(0, 15), new Vector2(26, 30),
+                                new Color(255, 128, 57, 0) * (0.26f + wave * 0.05f));
+                        break;
+                    case 'S':
+                        fancy.DrawProp(sb, FancyArt.Prop.Mirror, m.Feet, 37, Color.White);
+                        FancyArt.Disc(sb, a.Light, m.Feet - new Vector2(0, 23), new Vector2(18, 25),
+                            new Color(181, 128, 255, 0) * (0.22f + wave * 0.08f));
+                        break;
+                    case 'V':
+                        fancy.DrawProp(sb, FancyArt.Prop.Hemlock, m.Feet, 31 + wave * 0.28f, Color.White);
+                        break;
+                    case >= '1' and <= '9':
+                        fancy.DrawProp(sb, FancyArt.Prop.Door, m.Feet, 34, Color.White);
+                        FancyArt.Disc(sb, a.Light, m.Feet - new Vector2(0, 3), new Vector2(19, 6), ColorUtil.Rainbow(Time) * 0.48f);
+                        break;
+                }
+            }
+            foreach (var c in _chests)
+                fancy.DrawProp(sb, c.Open ? FancyArt.Prop.OpenChest : FancyArt.Prop.Chest, c.M.Feet, 14, Color.White);
+            return;
+        }
         foreach (var m in Level.Markers)
         {
             var f = m.Feet;
@@ -194,6 +290,29 @@ public sealed partial class GameplayScene
             return;
         }
         var box = Player.MeleeBox(this);
+        if (a.Fancy is not null)
+        {
+            var aim = Player.AttackUp ? -Vector2.UnitY : new Vector2(f, 0);
+            float centerAngle = MathF.Atan2(aim.Y, aim.X);
+            if (w.Style is WeaponStyle.Whip or WeaponStyle.Thrust)
+            {
+                var position = c + aim * (7 + w.Reach * t * 0.48f);
+                FancyArt.Disc(sb, a.Light, position, new Vector2(12 + t * w.Reach, 4.5f),
+                    ColorUtil.Rainbow(Time * 2) * ((1 - t) * 0.85f), centerAngle);
+                return;
+            }
+            float arc = w.Style == WeaponStyle.Spin ? MathHelper.TwoPi : 2.2f;
+            for (int segment = 0; segment < 11; segment++)
+            {
+                float along = Math.Clamp(t * 1.48f - segment * 0.044f, 0, 1);
+                float angle = centerAngle + (along - 0.5f) * arc * f;
+                var orbit = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+                var point = c + orbit * (w.Reach * (0.89f - segment * 0.017f));
+                var sheen = ColorUtil.Rainbow(Time * 1.7f + segment / 18f) * ((1 - t) * (1 - segment / 12f));
+                FancyArt.Disc(sb, a.Light, point, new Vector2(12, 5), sheen, angle + MathHelper.PiOver2);
+            }
+            return;
+        }
         // rainbow swoosh
         int bands = 6;
         for (int i = 0; i < bands; i++)
@@ -293,7 +412,7 @@ public sealed partial class GameplayScene
         a.Font.DrawShadow(sb, State.Glitter.ToString(), new Vector2(20, 29), new Color(255, 230, 140));
         int abilityX = 60;
         foreach (var ab in new[] { "sashay", "strut", "bomb" })
-            if (State.Has(ab)) { sb.Draw(a.Icons[ab], new Rectangle(abilityX, 28, 10, 10), Color.White); abilityX += 12; }
+            if (ab == "sashay" || State.Has(ab)) { sb.Draw(a.Icons[ab], new Rectangle(abilityX, 28, 10, 10), Color.White); abilityX += 12; }
         var lname = Level.Def.Name;
         a.Font.DrawShadow(sb, lname, new Vector2(VW - 6 - a.Font.Measure(lname).X, 6), Ui.Dim);
         if (Player.BuffTime > 0) a.Font.DrawShadow(sb, $"Latte {Player.BuffTime:0}s", new Vector2(140, 8), new Color(230, 200, 160));

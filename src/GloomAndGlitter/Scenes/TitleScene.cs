@@ -11,6 +11,8 @@ namespace GloomAndGlitter.Scenes;
 /// <summary>Title screen: a gloomy cathedral, one extremely well-lit hero.</summary>
 public sealed class TitleScene : Scene
 {
+    private static readonly string VersionLabel = $"v{typeof(TitleScene).Assembly.GetName().Version?.ToString(3)}";
+
     private readonly string[] _rows = ["New Game", "Continue", "Settings", "Quit"];
     private readonly Particles _fx = new();
     private int _sel;
@@ -42,8 +44,8 @@ public sealed class TitleScene : Scene
             return;
         }
         var i = Game.Input;
-        if (i.Pressed(GameAction.Up)) { Move(-1); }
-        if (i.Pressed(GameAction.Down)) { Move(1); }
+        if (i.Pressed(GameAction.Up) || Game.IsFancy && i.Pressed(GameAction.Left)) Move(-1);
+        if (i.Pressed(GameAction.Down) || Game.IsFancy && i.Pressed(GameAction.Right)) Move(1);
         if (i.Pressed(GameAction.Confirm))
         {
             Game.Audio.Play(Sfx.MenuSelect);
@@ -83,6 +85,12 @@ public sealed class TitleScene : Scene
     public override void Draw(SpriteBatch sb)
     {
         var a = Game.Assets;
+        if (a.Fancy is { } fancy)
+        {
+            DrawFancyTitle(sb, a, fancy);
+            return;
+        }
+
         var f = a.Font;
         var (_, far, mid) = a.Area("cathedral");
         sb.Begin(samplerState: SamplerState.PointWrap);
@@ -102,13 +110,10 @@ public sealed class TitleScene : Scene
         _fx.Draw(sb, a, _time, additivePass: false);
         var pose = a.Player[PlayerAnim.Pose];
         sb.Draw(pose[(int)(_time * 1.5f) % pose.Length], new Vector2(392, 238), null, Color.White, 0, new Vector2(16, 31), 2, SpriteEffects.None, 0);
-
-        // title lockup
-        string gloom = "GLOOM";
+        const string gloom = "GLOOM", glitter = "& GLITTER";
         var gs = f.Measure(gloom, 5);
         f.Draw(sb, gloom, new Vector2(240 - gs.X / 2 + 2, 30 + 2), new Color(90, 0, 20), 5);
         f.Draw(sb, gloom, new Vector2(240 - gs.X / 2, 30), Ui.Bone, 5);
-        string glitter = "& GLITTER";
         var gl = f.Measure(glitter, 3);
         f.DrawRainbow(sb, glitter, new Vector2(240 - gl.X / 2, 76), _time, 3);
         f.DrawCentered(sb, "A gothic Metroidvania, served with a side of sequins", 240, 106, Ui.Dim);
@@ -128,7 +133,46 @@ public sealed class TitleScene : Scene
             else f.DrawShadow(sb, label, new Vector2(240 - size.X / 2, y), disabled ? new Color(70, 60, 80) : Ui.Bone);
         }
         f.DrawShadow(sb, "Arrows move  Z jump  X attack  C dash  V bomb  T pose  Up interact  I wardrobe  M map", new Vector2(10, 258), Ui.Dim);
-        f.DrawShadow(sb, "v0.0.1", new Vector2(444, 4), new Color(80, 70, 90));
+        f.DrawShadow(sb, "F10 graphics / audio", new Vector2(10, 246), Ui.Dim);
+        f.DrawShadow(sb, VersionLabel, new Vector2(444, 4), new Color(80, 70, 90));
+        _overlay?.Draw(sb);
+        sb.End();
+    }
+
+    private void DrawFancyTitle(SpriteBatch sb, Assets assets, FancyArt fancy)
+    {
+        sb.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: Game.RenderTransform);
+        Ui.Rect(sb, assets, new Rectangle(0, 0, 480, 270), new Color(14, 14, 27));
+        fancy.DrawTitleArtwork(sb, _time);
+        sb.End();
+
+        sb.Begin(samplerState: SamplerState.PointClamp, transformMatrix: Game.RenderTransform);
+        var font = assets.Font;
+        var dim = new Color(159, 147, 181);
+        var cream = new Color(241, 216, 193);
+        if (_confirmOverwrite)
+            font.DrawCentered(sb, "Overwrite save? Confirm again", 240, 209, new Color(248, 146, 196));
+
+        for (int index = 0; index < _rows.Length; index++)
+        {
+            int center = 86 + index * 103;
+            var label = _rows[index];
+            bool disabled = index == 1 && !_hasSave;
+            if (index == _sel)
+            {
+                var tab = new Rectangle(center - 47, 222, 94, 18);
+                Ui.Rect(sb, assets, tab, new Color(44, 26, 59));
+                Ui.Frame(sb, assets, tab, new Color(189, 119, 169));
+                font.DrawCentered(sb, label, center, 227, new Color(255, 193, 225));
+                fancy.DrawProp(sb, FancyArt.Prop.Glint, new Vector2(tab.Left + 10, tab.Center.Y), 5.5f,
+                    ColorUtil.Rainbow(_time * 0.15f) * 0.8f, anchor: 0.5f);
+            }
+            else font.DrawCentered(sb, label, center, 227, disabled ? new Color(93, 82, 116) : cream);
+        }
+        font.DrawCentered(sb, "F10 switches graphics and audio", 240, 246, dim);
+        font.DrawShadow(sb, VersionLabel, new Vector2(444, 246), dim);
+        if (_overlay is null)
+            font.DrawCentered(sb, "Arrows move  Z jump  X attack  C dash  V bomb  T pose  Up interact  I wardrobe  M map", 240, 258, dim);
         _overlay?.Draw(sb);
         sb.End();
     }
@@ -146,7 +190,7 @@ public sealed class CreditsScene : Scene
         "GLOOM & GLITTER", "", "Starring", "LUX VALENTINE", "as herself", "",
         "With", "Vesper, Gargoyle of the Bell Tower", "Archdeacon Morrowgrave", "The Ossuary Warden", "Mother Marrow",
         "Blackfang", "Selenne, Widow of the Moon", "Sir Hollowmere", "Count Vauclair", "and Madame Hemlock as the shopkeeper", "",
-        "All art and music generated procedurally", "Built with MonoGame", "", "Thank you for playing.", "Stay fabulous. Stay gothic. Stay you.",
+        "Original artwork and music", "Built with MonoGame", "", "Thank you for playing.", "Stay fabulous. Stay gothic. Stay you.",
     ];
 
     public CreditsScene(GlitterGame game, GameState state) : base(game)
@@ -172,7 +216,7 @@ public sealed class CreditsScene : Scene
     {
         var a = Game.Assets;
         var f = a.Font;
-        sb.Begin(samplerState: SamplerState.PointClamp);
+        sb.Begin(samplerState: Game.IsFancy ? SamplerState.LinearClamp : SamplerState.PointClamp, transformMatrix: Game.RenderTransform);
         for (int y = 0; y < 270; y += 2)
         {
             float t = y / 270f;
@@ -185,10 +229,21 @@ public sealed class CreditsScene : Scene
             sb.Draw(a.Light, new Vector2(240, 300 - rise * 90), null, ColorUtil.Pride[i] * 0.5f, 0, new Vector2(64), 3.2f - i * 0.35f, SpriteEffects.None, 0);
         Ui.Rect(sb, a, new Rectangle(0, 240, 480, 30), new Color(20, 10, 30));
         _fx.Draw(sb, a, _time, false);
-        var pose = a.Player[PlayerAnim.Pose];
-        sb.Draw(pose[(int)(_time * 1.5f) % pose.Length], new Vector2(220, 240), null, Color.White, 0, new Vector2(16, 31), 2, SpriteEffects.None, 0);
-        var count = a.Bosses["vauclair"];
-        sb.Draw(count[(int)(_time * 3) % 4], new Vector2(270, 240), null, Color.White, 0, new Vector2(32, 64), 1, SpriteEffects.FlipHorizontally, 0);
+        if (a.Fancy is { } fancy)
+        {
+            fancy.DrawLux(sb, PlayerAnim.Pose, new Vector2(219, 240), 1, _time, 62, Color.White);
+            fancy.DrawBoss(sb, "vauclair", new Vector2(273, 240), 64, -1, _time, false, Color.White);
+        }
+        else
+        {
+            var pose = a.Player[PlayerAnim.Pose];
+            sb.Draw(pose[(int)(_time * 1.5f) % pose.Length], new Vector2(220, 240), null, Color.White, 0, new Vector2(16, 31), 2, SpriteEffects.None, 0);
+            var count = a.Bosses["vauclair"];
+            sb.Draw(count[(int)(_time * 3) % 4], new Vector2(270, 240), null, Color.White, 0, new Vector2(32, 64), 1, SpriteEffects.FlipHorizontally, 0);
+        }
+
+        sb.End();
+        sb.Begin(samplerState: SamplerState.PointClamp, transformMatrix: Game.RenderTransform);
 
         float scroll = _time * 16;
         for (int n = 0; n < Lines.Length; n++)

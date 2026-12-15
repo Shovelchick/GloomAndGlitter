@@ -41,7 +41,7 @@ public sealed partial class GameplayScene : Scene, IDisposable
         AlphaDestinationBlend = Blend.Zero,
     };
 
-    private readonly RenderTarget2D _sceneRt, _lightRt;
+    private RenderTarget2D _sceneRt, _lightRt;
     private readonly List<FloatText> _texts = new();
     private readonly List<Chest> _chests = new();
     private readonly List<(Vector2 pos, float radius, Color color)> _lights = new();
@@ -61,8 +61,8 @@ public sealed partial class GameplayScene : Scene, IDisposable
     public GameplayScene(GlitterGame game, GameState state, string levelId, char entry, bool intro = false) : base(game)
     {
         State = state;
-        _sceneRt = new RenderTarget2D(game.GraphicsDevice, GlitterGame.VirtualWidth, GlitterGame.VirtualHeight);
-        _lightRt = new RenderTarget2D(game.GraphicsDevice, GlitterGame.VirtualWidth, GlitterGame.VirtualHeight);
+        _sceneRt = new RenderTarget2D(game.GraphicsDevice, game.Final.Width, game.Final.Height);
+        _lightRt = new RenderTarget2D(game.GraphicsDevice, game.Final.Width, game.Final.Height);
         Cam.ShakeEnabled = game.Settings.ScreenShake;
         Load(levelId, entry);
         Player.Hp = Player.MaxHp(this);

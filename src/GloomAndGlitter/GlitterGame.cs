@@ -1,3 +1,4 @@
+using GloomAndGlitter.Art;
 using GloomAndGlitter.Audio;
 using GloomAndGlitter.Core;
 using GloomAndGlitter.Save;
@@ -24,6 +25,11 @@ public sealed class GlitterGame : Game
     private readonly string[] _args;
     private int _frame, _maxFrames = -1;
     private AutoPilot? _autopilot;
+    private RenderTarget2D _proceduralFinal = null!;
+    private RenderTarget2D? _fancyFinal;
+    private bool _graphicsHeld, _graphicsPending;
+    private float _graphicsToast;
+    private string _graphicsLabel = "";
 
     public GlitterGame(string[] args)
     {
@@ -50,15 +56,20 @@ public sealed class GlitterGame : Game
     public AudioManager Audio { get; } = new();
     public Input Input { get; } = new();
     public SettingsData Settings { get; }
-    public RenderTarget2D Final { get; private set; } = null!;
+    public RenderTarget2D Final => IsFancy ? _fancyFinal ?? _proceduralFinal : _proceduralFinal;
+    internal bool IsFancy => Assets.Fancy is not null;
+    internal Matrix RenderTransform => Matrix.CreateScale(Final.Width / (float)VirtualWidth, Final.Height / (float)VirtualHeight, 1);
     public float TotalTime { get; private set; }
 
     protected override void LoadContent()
     {
         _sb = new SpriteBatch(GraphicsDevice);
-        Final = new RenderTarget2D(GraphicsDevice, VirtualWidth, VirtualHeight);
+        _proceduralFinal = new RenderTarget2D(GraphicsDevice, VirtualWidth, VirtualHeight);
         Assets = new Assets(GraphicsDevice);
         Audio.Initialize();
+        Window.KeyDown += OnGraphicsKeyDown;
+        Window.KeyUp += OnGraphicsKeyUp;
+        if (_args.Contains("--fancy")) ToggleGraphics(showToast: false);
         ApplySettings();
         var captureIdx = Array.IndexOf(_args, "--capture");
         var rushIdx = Array.IndexOf(_args, "--bossrush");
@@ -113,6 +124,12 @@ public sealed class GlitterGame : Game
         TotalTime += dt;
         _autopilot?.Update(dt, _scene);
         Input.Update(IsActive || _autopilot != null);
+        _graphicsToast = Math.Max(0, _graphicsToast - dt);
+        if (_graphicsPending)
+        {
+            _graphicsPending = false;
+            if (IsActive) ToggleGraphics();
+        }
         if (Input.KeyPressed(Keys.F11) || (Input.KeyHeld(Keys.LeftAlt) && Input.KeyPressed(Keys.Enter)))
         {
             Settings.Fullscreen = !Settings.Fullscreen;
@@ -136,27 +153,104 @@ public sealed class GlitterGame : Game
     protected override void Draw(GameTime gameTime)
     {
         if (_autopilot is { BossRush: true, WantsFrame: false }) return;
+        var pp = GraphicsDevice.PresentationParameters;
+        var destination = PresentationBounds(pp.BackBufferWidth, pp.BackBufferHeight, IsFancy);
+        if (destination.IsEmpty) return;
+
+        if (IsFancy && (_fancyFinal == null || _fancyFinal.Width != destination.Width || _fancyFinal.Height != destination.Height))
+        {
+            var target = new RenderTarget2D(GraphicsDevice, destination.Width, destination.Height);
+            _fancyFinal?.Dispose();
+            _fancyFinal = target;
+        }
+
         GraphicsDevice.SetRenderTarget(Final);
         GraphicsDevice.Clear(Color.Black);
         _scene.Draw(_sb);
+        if (_graphicsToast > 0)
+        {
+            _sb.Begin(samplerState: SamplerState.PointClamp, transformMatrix: RenderTransform);
+            float opacity = Math.Min(1, _graphicsToast * 3);
+            int labelWidth = (int)Assets.Font.Measure(_graphicsLabel).X;
+            var labelBox = new Rectangle((VirtualWidth - labelWidth) / 2 - 6, 5, labelWidth + 12, 16);
+            Ui.Rect(_sb, Assets, labelBox, new Color(19, 13, 28) * (0.91f * opacity));
+            Assets.Font.DrawCentered(_sb, _graphicsLabel, labelBox.Center.X, labelBox.Y + 4, Color.White * opacity);
+            _sb.End();
+        }
         _autopilot?.AfterDraw(_scene);
 
         GraphicsDevice.SetRenderTarget(null);
         GraphicsDevice.Clear(Color.Black);
-        var pp = GraphicsDevice.PresentationParameters;
-        float scale = MathF.Min(pp.BackBufferWidth / (float)VirtualWidth, pp.BackBufferHeight / (float)VirtualHeight);
-        if (scale >= 1) scale = MathF.Floor(scale);
-        int w = (int)(VirtualWidth * scale), h = (int)(VirtualHeight * scale);
         _sb.Begin(samplerState: SamplerState.PointClamp);
-        _sb.Draw(Final, new Rectangle((pp.BackBufferWidth - w) / 2, (pp.BackBufferHeight - h) / 2, w, h), Color.White);
+        _sb.Draw(Final, destination, Color.White);
         _sb.End();
         base.Draw(gameTime);
     }
 
-    /// <summary>Copies the current virtual screen into a <see cref="Canvas"/> (for screenshots).</summary>
+    internal static Rectangle PresentationBounds(int backWidth, int backHeight, bool fancy)
+    {
+        if (backWidth <= 0 || backHeight <= 0) return Rectangle.Empty;
+
+        const int aspectWidth = 16, aspectHeight = 9;
+        int units = Math.Min(backWidth / aspectWidth, backHeight / aspectHeight);
+        if (!fancy && units >= VirtualWidth / aspectWidth)
+        {
+            // Keep whole source pixels evenly sized when the original canvas fits.
+            int integerScale = Math.Min(backWidth / VirtualWidth, backHeight / VirtualHeight);
+            units = integerScale * (VirtualWidth / aspectWidth);
+        }
+
+        // Very small backbuffers may not fit even one 16:9 unit.
+        int width = units > 0 ? units * aspectWidth : Math.Min(backWidth, Math.Max(1, backHeight * aspectWidth / aspectHeight));
+        int height = units > 0 ? units * aspectHeight : Math.Min(backHeight, Math.Max(1, backWidth * aspectHeight / aspectWidth));
+        return new Rectangle((backWidth - width) / 2, (backHeight - height) / 2, width, height);
+    }
+
+    private void OnGraphicsKeyDown(object? sender, InputKeyEventArgs e)
+    {
+        if (e.Key != Keys.F10 || !IsActive || _graphicsHeld) return;
+        _graphicsHeld = true;
+        _graphicsPending = !_graphicsPending;
+    }
+
+    private void OnGraphicsKeyUp(object? sender, InputKeyEventArgs e)
+    {
+        if (e.Key == Keys.F10) _graphicsHeld = false;
+    }
+
+    protected override void OnDeactivated(object sender, EventArgs args)
+    {
+        _graphicsHeld = _graphicsPending = false;
+        base.OnDeactivated(sender, args);
+    }
+
+    private void ToggleGraphics(bool showToast = true)
+    {
+        bool selectFancy = !IsFancy;
+        try
+        {
+            Assets.SetFancy(selectFancy);
+            Audio.SetFancy(selectFancy);
+            if (!selectFancy)
+            {
+                _fancyFinal?.Dispose();
+                _fancyFinal = null;
+            }
+            _graphicsLabel = selectFancy ? "Fancy graphics and audio" : "Procedural graphics and audio";
+        }
+        catch (Exception e) when (e is IOException or InvalidDataException or NotSupportedException)
+        {
+            Console.Error.WriteLine($"Fancy graphics could not load. {e.Message}");
+            if (!showToast) throw;
+            _graphicsLabel = "Fancy assets unavailable";
+        }
+        _graphicsToast = showToast ? 2.2f : 0;
+    }
+
+    /// <summary>Copies the current screen into a <see cref="Canvas"/> (for screenshots).</summary>
     public Canvas GrabFrame()
     {
-        var c = new Canvas(VirtualWidth, VirtualHeight);
+        var c = new Canvas(Final.Width, Final.Height);
         Final.GetData(c.Pixels);
         for (int i = 0; i < c.Pixels.Length; i++) c.Pixels[i].A = 255;
         return c;
@@ -164,10 +258,14 @@ public sealed class GlitterGame : Game
 
     protected override void UnloadContent()
     {
+        Window.KeyDown -= OnGraphicsKeyDown;
+        Window.KeyUp -= OnGraphicsKeyUp;
         (_scene as IDisposable)?.Dispose();
         Audio.Dispose();
         Assets.Dispose();
-        Final.Dispose();
+        _fancyFinal?.Dispose();
+        _proceduralFinal.Dispose();
+        _sb.Dispose();
         base.UnloadContent();
     }
 }

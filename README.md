@@ -1,140 +1,71 @@
-<div align="center">
+# Gloom & Glitter
 
-  <h1>Gloom &amp; Glitter</h1>
+**Version 0.0.3 · Alpha**
 
-  ![RELEASE](https://img.shields.io/badge/Release-0.0.1-teal)&nbsp;
-  ![STAGE](https://img.shields.io/badge/ALPHA-red)&nbsp;
-  ![LICENSE](https://img.shields.io/badge/License-Apache-blue)&nbsp;
-  ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20MacOS%20%7C%20Linux-lightgrey)&nbsp;
+*A gothic Metroidvania, served with a side of sequins.*
 
-  <h3>A gothic Metroidvania, served with a side of sequins.</h3>
-
-</div>
-
-***
-
-<div align="center">
-
-  <img alt="Lux running through the Nave of Ash" src=".github/repository/readme/03_nave_run.png" width="720">
-  <h6>Lux, in full sequins, in the Nave of Ash</h6>
-
-</div>
-
-***
-
-<h6 align="center">
-
-  [CHANGELOG](docs/CHANGELOG.md)&nbsp;&bull;&nbsp;[ROADMAP](docs/ROADMAP.md)&nbsp;&bull;&nbsp;[KNOWN ISSUES](docs/KNOWN-ISSUES.md)&nbsp;&bull;&nbsp;[DEVELOPMENT](docs/dev/DEVELOPMENT.md)
-
-</h6>
-
-***
-
-| CONTENTS                                  |
-|-------------------------------------------|
-| [About Gloom &amp; Glitter](#about-gloom--glitter) |
-| [How it works](#how-it-works)             |
-| [Getting started](#getting-started)       |
-| [Usage](#usage)                           |
-| [Built with](#built-with)                 |
-| [License](#license)                       |
-
-***
-
-## About Gloom &amp; Glitter
+![Gloom & Glitter Fancy title art with a silver Gothic wordmark, rainbow ampersand, and jeweled lettering](src/GloomAndGlitter/Content/Fancy/title.png)
 
 The Valley of Eternal Night is dark, damp and deadly serious. Its gargoyles brood, its
-bishops chant, its vampire count has not smiled in four hundred years. Then **Lux** walks in:
-pompadour, rainbow sequin jacket, glitter heels and absolutely no indoor voice.
+bishops chant, and its vampire count has not smiled in four hundred years. Then **Lux Valentine**
+walks in with a pompadour, a rainbow sequin jacket, glitter heels, and absolutely no indoor voice.
 
-Gloom &amp; Glitter is an original 2D Metroidvania built with MonoGame. The world, monsters and
-music are gothic and sincere. The hero is loudly, joyfully, unapologetically gay.
+## Play
 
-### Features
-
-* **Four gothic settings, twelve levels.** The Ashen Cathedral, the Weeping Catacombs,
-  Thornwood Cemetery and the Crimson Spire, three interconnected rooms each, with save
-  mirrors, secrets and a map screen.
-* **Ability-gated exploration.** Sashay Leap (double jump), Strut Dash (dash through the
-  Mourning Veils) and Glitter Bombs (shatter cracked walls) open new routes.
-* **Eight boss and mini-boss fights**, each with pre-fight and defeat dialog with Lux and
-  a second, enraged phase: Vesper, Archdeacon Morrowgrave, the Ossuary Warden, Mother
-  Marrow, Blackfang, Selenne, the Hollowmere and Count Vauclair.
-* **Ten gothic enemy types**: bats, ghouls, skeletons, gargoyles, wraiths, spiders,
-  hellhounds, imps, revenant knights and crows.
-* **"The Wardrobe" inventory.** 12 weapons in five fighting styles (slash, thrust, whip,
-  spin, shot), 16 head/body/feet pieces, 8 accessories, 4 consumables, and key items.
-  Equipped gear changes Lux's sprite and portraits.
-* **Fabulous effects.** Rainbow afterimages, confetti and heart bursts, a stun-everything
-  Pose, sparkle trails, a disco-synth sting on every pickup.
-* **Procedural gothic soundtrack.** Pipe organ, choir, bells, harpsichord and timpani tracks
-  for each setting and for bosses, composed at startup. Everything (art and audio) is
-  generated in code, with no external asset files.
-* Shop (Hemlock the undertaker), save/continue, settings (volume, window scale, fullscreen,
-  screen shake), keyboard and gamepad.
-
-<div align="center">
-  <img alt="Title screen" src=".github/repository/readme/01_title.png" width="360">
-  <img alt="The Wardrobe" src=".github/repository/readme/06_wardrobe.png" width="360">
-  <img alt="Archdeacon Morrowgrave" src=".github/repository/readme/09_boss_morrowgrave_dialog.png" width="360">
-  <img alt="Count Vauclair" src=".github/repository/readme/11_boss_vauclair.png" width="360">
-</div>
-
-## How it works
-
-The game runs at a 480x270 virtual resolution, integer-scaled to the window. Sprites,
-tiles, portraits and backgrounds are painted pixel-by-pixel into textures at startup
-(`src/GloomAndGlitter/Art`), and music and sound effects are synthesized into PCM buffers
-(`src/GloomAndGlitter/Audio`). Levels are ASCII tile maps (`World/LevelMaps.cs`) linked by
-edges and doors. Saves are JSON in your user application-data folder.
-
-## Getting started
-
-### Requirements
-
-| Requirement | Minimum version | Notes |
-|-------------|-----------------|-------|
-| .NET SDK    | 11.0            | The project targets `net11.0` and C# 15. See the note below for .NET 10. |
-| OpenGL      | 3.0             | MonoGame DesktopGL. |
-| OpenAL      | any             | For audio. The game runs silently if no audio device is found. |
-
-## Usage
+From the repository root, run the game with the .NET 11 SDK and an OpenGL-capable graphics driver.
 
 ```sh
 dotnet run --project src/GloomAndGlitter -c Release
 ```
 
-To build with the .NET 10 SDK instead, add `-p:GgTargetFramework=net10.0`.
+The project also provides a .NET 10 build target.
+
+```sh
+dotnet run --project src/GloomAndGlitter -c Release -p:GgTargetFramework=net10.0
+```
+
+Press **F10** on the title screen or during play to switch graphics and audio modes.
+
+- **Procedural** uses pixel art and the original synthesized soundtrack. It scales by whole pixels when the window fits the 480 × 270 canvas.
+- **Fancy** uses realistic gothic textures and sprites, smoother animation, fog, lighting, and a stereo mix modeled on acoustic instruments and foley. It renders at the size of the 16:9 viewport, with crisp bitmap text and item icons.
+
+## Controls
 
 | Action | Keyboard | Gamepad |
-|--------|----------|---------|
-| Move | Arrows / WASD | D-pad / left stick |
-| Jump (double jump once unlocked) | Z / Space | A |
-| Attack (hold Up to attack upward) | X / J | X |
-| Dash | C / K / Left Shift | RT / RB |
-| Glitter Bomb | V / L | B |
-| Pose (stuns nearby enemies) | T / P | Y |
-| Interact (doors, mirrors, shop) | Up / W / E | Up |
-| Wardrobe | I / Tab | Back |
+| --- | --- | --- |
+| Move | Arrows or WASD | D-pad or left stick |
+| Jump / double jump | Z or Space, then press again in midair | A, then press again in midair |
+| Attack / attack upward | X or J / hold Up or W while attacking | X / hold Up while attacking |
+| Strut Dash, once unlocked | C, K, or Left Shift | RT or RB |
+| Glitter Bomb, once unlocked | V or L | B |
+| Pose to stun nearby enemies | T or P | Y |
+| Interact with doors, mirrors, and shops | Up, W, or E | Up |
+| Wardrobe | I or Tab | Back |
 | Map | M | LB |
 | Pause | Esc | Start |
-| Fullscreen | F11 / Alt+Enter | |
+| Switch graphics and audio modes | F10 | |
+| Fullscreen | F11 or Left Alt+Enter | |
 
-## Built with
+## Explore the valley
 
-* [MonoGame](https://monogame.net) 3.8 (DesktopGL) - Windowing, rendering, input and audio playback.
-* [.NET](https://dotnet.microsoft.com) - Runtime and SDK.
-* [xUnit](https://xunit.net) - Tests, including a physics-based reachability check of every level.
+- Explore twelve interconnected rooms across the Ashen Cathedral, Weeping Catacombs, Thornwood Cemetery, and Crimson Spire. Use the map to navigate, vanity mirrors to save, and Madame Hemlock’s shop to stock up.
+- Double jump from the start. Unlock Strut Dash to pass through Mourning Veils and Glitter Bombs to shatter cracked walls.
+- Take on ten enemy types and eight boss encounters, each with dialogue and an enraged phase.
+- Equip weapons, outfits, and accessories in the Wardrobe. Twelve weapons cover five fighting styles, from whips and thrusts to projectiles.
+
+## Development
+
+Gloom & Glitter uses MonoGame DesktopGL and .NET. The levels are ASCII tile maps, saves are JSON, and the music and sound effects are synthesized at runtime.
+
+```sh
+dotnet build src/GloomAndGlitter.slnx
+dotnet test src/GloomAndGlitter.slnx
+```
+
+The xUnit suite covers gameplay systems, audio, art, and level reachability.
+
+[Changelog](docs/CHANGELOG.md) · [Roadmap](docs/ROADMAP.md) · [Known issues](docs/KNOWN-ISSUES.md) · [Development guide](docs/dev/DEVELOPMENT.md)
 
 ## License
 
-Copyright &copy; 2026  
-Distributed under the [Apache 2.0 License](LICENSE)
-
-***
-
-<h6 align="center">
-
-  [DEVELOPMENT](docs/dev/DEVELOPMENT.md)&nbsp;&bull;&nbsp;[KNOWN ISSUES](docs/KNOWN-ISSUES.md)
-
-</h6>
+Copyright © 2026 A Pretty Cool Program. Distributed under the [Apache License 2.0](LICENSE).

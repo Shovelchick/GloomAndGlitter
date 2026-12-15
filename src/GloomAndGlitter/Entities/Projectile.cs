@@ -1,3 +1,4 @@
+using GloomAndGlitter.Art;
 using GloomAndGlitter.Core;
 using GloomAndGlitter.Scenes;
 using Microsoft.Xna.Framework;
@@ -58,6 +59,26 @@ public sealed class Projectile
         float rot = Look is ProjectileLook.Bone or ProjectileLook.Bomb ? time * 12 : MathF.Atan2(Vel.Y, Vel.X);
         if (Look == ProjectileLook.Shockwave) rot = 0;
         var col = Rainbow ? ColorUtil.Rainbow(time * 3 + Pos.X * 0.01f) : Tint;
+        if (a.Fancy is { } fancy)
+        {
+            var hue = Look switch
+            {
+                ProjectileLook.Fire => new Color(255, 128, 37),
+                ProjectileLook.Blood => new Color(202, 32, 62),
+                ProjectileLook.Moon => new Color(165, 194, 255),
+                ProjectileLook.Shockwave => new Color(224, 181, 255),
+                _ => col
+            };
+            if (Look is ProjectileLook.Bone or ProjectileLook.Arrow or ProjectileLook.Thorn or ProjectileLook.Bomb)
+                sb.Draw(tex, Pos, null, col, rot, new Vector2(8), 1, SpriteEffects.None, 0);
+            else
+            {
+                FancyArt.Disc(sb, a.Light, Pos, new Vector2(Radius * 5.5f, Radius * 2.6f), hue * 0.72f, rot);
+                fancy.DrawProp(sb, FancyArt.Prop.Glint, Pos, Radius * 2.1f, ColorUtil.Lerp(hue, Color.White, 0.45f),
+                    rot, anchor: 0.5f, widthScale: Look == ProjectileLook.Shockwave ? 2.5f : 1.35f);
+            }
+            return;
+        }
         sb.Draw(tex, new Vector2(MathF.Round(Pos.X), MathF.Round(Pos.Y)), null, col, rot, new Vector2(8), Look == ProjectileLook.Shockwave ? 1.3f : 1f, SpriteEffects.None, 0);
     }
 }
@@ -101,6 +122,19 @@ public sealed class Pickup
 
     public void Draw(SpriteBatch sb, Assets a, float time)
     {
+        if (a.Fancy is { } fancy)
+        {
+            float alpha = Math.Clamp(Life * 0.7f, 0, 1);
+            var floating = Pos + new Vector2(0, MathF.Sin(time * 4 + Age) * 1.2f);
+            if (Kind == PickupKind.Coin)
+                fancy.DrawProp(sb, FancyArt.Prop.Coin, floating, 8, Color.White * alpha,
+                    anchor: 0.5f, widthScale: 0.25f + 0.75f * MathF.Abs(MathF.Cos(time * 7 + Pos.X)));
+            else if (Kind == PickupKind.Heart)
+                fancy.DrawProp(sb, FancyArt.Prop.Heart, floating, 9, Color.White * alpha, anchor: 0.5f);
+            else if (ItemId != null)
+                sb.Draw(a.Icons[ItemId], floating, null, Color.White * alpha, 0, new Vector2(8), 1, SpriteEffects.None, 0);
+            return;
+        }
         if (Life < 2 && (int)(time * 10) % 2 == 0) return;
         var p = new Vector2(MathF.Round(Pos.X), MathF.Round(Pos.Y));
         switch (Kind)

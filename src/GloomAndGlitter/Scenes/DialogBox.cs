@@ -93,7 +93,8 @@ public sealed class DialogBox : IOverlay
                     sb.Draw(a.Sparkle, pr.Center.ToVector2() + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * 38, null, ColorUtil.Rainbow(i / 8f + _time * 0.3f), 0, new Vector2(3.5f), 1, SpriteEffects.None, 0);
                 }
             }
-            sb.Draw(tex, pr, Color.White);
+            if (a.Fancy is { } fancy) fancy.DrawPortrait(sb, portrait, pr);
+            else sb.Draw(tex, pr, Color.White);
             if (lux) { textX = box.X + 68; textW = box.Width - 78; }
             else textW = box.Width - 84;
         }
