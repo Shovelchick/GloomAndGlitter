@@ -19,6 +19,7 @@ public static class DialogScripts
         L("Okay. Okay okay okay. Who decorated in here? Because it is giving... mausoleum. And not in a chic way.", "shock"),
         L("Eternal night? Babe, I have done eternal nights. They're called Pride weekends.", "wink"),
         L("Let's go find this Count and teach him about colour theory.", "smile"),
+        new("narrator", "Press Jump again in midair to double jump."),
     ];
 
     public static readonly DialogLine[] Ending =
@@ -66,8 +67,8 @@ public static class DialogScripts
             V("morrowgrave", "The light... it is warm. I had forgotten that it was warm."),
             L("It's okay to like it, babe. Nobody here is going to tell the Count.", "smile"),
             V("morrowgrave", "Take the Sigil of Saint Morrow. He leapt toward heaven once. Perhaps you will reach it."),
-            new("narrator", "Lux learned the SASHAY LEAP! Press Jump again in mid-air."),
-            L("A double jump? Oh, I am going to be UNBEARABLE.", "wink"),
+            new("narrator", "Lux received the Sashay Sigil."),
+            L("A patron saint of the double jump? Oh, I am going to be UNBEARABLE.", "wink"),
         ]),
         ["warden"] = (
         [

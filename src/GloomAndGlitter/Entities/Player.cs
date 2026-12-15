@@ -13,7 +13,7 @@ public sealed class Player
 {
     public const int BaseHp = 20, BaseMana = 10, BaseCrit = 5;
 
-    public readonly PlayerMotor Motor = new();
+    public readonly PlayerMotor Motor = new() { CanDoubleJump = true };
     public int Hp, Mana;
     public float Invuln, HurtTime, AttackTime, AttackCooldown, PoseTime, IdleTime, BuffTime, ManaRegen;
     public bool AttackUp;
@@ -61,7 +61,6 @@ public sealed class Player
         ManaRegen += dt;
         if (ManaRegen > 3f) { ManaRegen = 0; Mana = Math.Min(stats.MaxMana, Mana + 1); }
 
-        Motor.CanDoubleJump = s.State.Has("sashay");
         Motor.CanDash = s.State.Has("strut");
         Motor.SpeedMultiplier = 1 + stats.Speed / 100f + (BuffTime > 0 ? 0.2f : 0);
 

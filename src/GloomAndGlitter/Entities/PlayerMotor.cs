@@ -54,6 +54,8 @@ public sealed class PlayerMotor
         Vel = Vector2.Zero;
         OnGround = false;
         DashTime = 0;
+        _doubleJumpUsed = false;
+        _coyote = _jumpBuffer = 0;
     }
 
     public void Step(in MotorInput input, float dt, ICollisionMap map)

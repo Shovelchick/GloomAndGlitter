@@ -56,9 +56,9 @@ public sealed class GlitterGame : Game
     public AudioManager Audio { get; } = new();
     public Input Input { get; } = new();
     public SettingsData Settings { get; }
-    public RenderTarget2D Final => IsFancy ? _fancyFinal! : _proceduralFinal;
+    public RenderTarget2D Final => IsFancy ? _fancyFinal ?? _proceduralFinal : _proceduralFinal;
     internal bool IsFancy => Assets.Fancy is not null;
-    internal Matrix RenderTransform => IsFancy ? Matrix.CreateScale(FancyArt.RenderScale, FancyArt.RenderScale, 1) : Matrix.Identity;
+    internal Matrix RenderTransform => Matrix.CreateScale(Final.Width / (float)VirtualWidth, Final.Height / (float)VirtualHeight, 1);
     public float TotalTime { get; private set; }
 
     protected override void LoadContent()
@@ -153,6 +153,17 @@ public sealed class GlitterGame : Game
     protected override void Draw(GameTime gameTime)
     {
         if (_autopilot is { BossRush: true, WantsFrame: false }) return;
+        var pp = GraphicsDevice.PresentationParameters;
+        var destination = PresentationBounds(pp.BackBufferWidth, pp.BackBufferHeight, IsFancy);
+        if (destination.IsEmpty) return;
+
+        if (IsFancy && (_fancyFinal == null || _fancyFinal.Width != destination.Width || _fancyFinal.Height != destination.Height))
+        {
+            var target = new RenderTarget2D(GraphicsDevice, destination.Width, destination.Height);
+            _fancyFinal?.Dispose();
+            _fancyFinal = target;
+        }
+
         GraphicsDevice.SetRenderTarget(Final);
         GraphicsDevice.Clear(Color.Black);
         _scene.Draw(_sb);
@@ -170,14 +181,29 @@ public sealed class GlitterGame : Game
 
         GraphicsDevice.SetRenderTarget(null);
         GraphicsDevice.Clear(Color.Black);
-        var pp = GraphicsDevice.PresentationParameters;
-        float scale = MathF.Min(pp.BackBufferWidth / (float)VirtualWidth, pp.BackBufferHeight / (float)VirtualHeight);
-        if (!IsFancy && scale >= 1) scale = MathF.Floor(scale);
-        int w = (int)(VirtualWidth * scale), h = (int)(VirtualHeight * scale);
-        _sb.Begin(samplerState: IsFancy ? SamplerState.LinearClamp : SamplerState.PointClamp);
-        _sb.Draw(Final, new Rectangle((pp.BackBufferWidth - w) / 2, (pp.BackBufferHeight - h) / 2, w, h), Color.White);
+        _sb.Begin(samplerState: SamplerState.PointClamp);
+        _sb.Draw(Final, destination, Color.White);
         _sb.End();
         base.Draw(gameTime);
+    }
+
+    internal static Rectangle PresentationBounds(int backWidth, int backHeight, bool fancy)
+    {
+        if (backWidth <= 0 || backHeight <= 0) return Rectangle.Empty;
+
+        const int aspectWidth = 16, aspectHeight = 9;
+        int units = Math.Min(backWidth / aspectWidth, backHeight / aspectHeight);
+        if (!fancy && units >= VirtualWidth / aspectWidth)
+        {
+            // Keep whole source pixels evenly sized when the original canvas fits.
+            int integerScale = Math.Min(backWidth / VirtualWidth, backHeight / VirtualHeight);
+            units = integerScale * (VirtualWidth / aspectWidth);
+        }
+
+        // Very small backbuffers may not fit even one 16:9 unit.
+        int width = units > 0 ? units * aspectWidth : Math.Min(backWidth, Math.Max(1, backHeight * aspectWidth / aspectHeight));
+        int height = units > 0 ? units * aspectHeight : Math.Min(backHeight, Math.Max(1, backWidth * aspectHeight / aspectWidth));
+        return new Rectangle((backWidth - width) / 2, (backHeight - height) / 2, width, height);
     }
 
     private void OnGraphicsKeyDown(object? sender, InputKeyEventArgs e)
@@ -203,10 +229,13 @@ public sealed class GlitterGame : Game
         bool selectFancy = !IsFancy;
         try
         {
-            if (selectFancy)
-                _fancyFinal ??= new RenderTarget2D(GraphicsDevice, VirtualWidth * FancyArt.RenderScale, VirtualHeight * FancyArt.RenderScale);
             Assets.SetFancy(selectFancy);
             Audio.SetFancy(selectFancy);
+            if (!selectFancy)
+            {
+                _fancyFinal?.Dispose();
+                _fancyFinal = null;
+            }
             _graphicsLabel = selectFancy ? "Fancy graphics and audio" : "Procedural graphics and audio";
         }
         catch (Exception e) when (e is IOException or InvalidDataException or NotSupportedException)

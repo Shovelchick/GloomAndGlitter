@@ -6,7 +6,15 @@
 
 </div>
 
-## 0.0.2 (Unreleased)
+## 0.0.3 (Unreleased)
+
+### Changed
+
+- Fancy renders at the current viewport size, with crisp bitmap text and item icons. Procedural uses nearest-neighbor scaling.
+- Lux can double jump from the start in both new and existing games.
+- The README now shows the Fancy title art and documents the current controls and graphics modes.
+
+## 0.0.2
 
 ### Added
 

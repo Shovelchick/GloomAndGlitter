@@ -7,7 +7,6 @@ namespace GloomAndGlitter.Art;
 
 internal sealed class FancyArt : IDisposable
 {
-    internal const int RenderScale = 3;
     private const int TilePixels = 64;
     private readonly List<Texture2D> _textures = new();
     private readonly Texture2D[] _backgrounds, _actors, _enemyMotion, _lux, _bosses, _props;

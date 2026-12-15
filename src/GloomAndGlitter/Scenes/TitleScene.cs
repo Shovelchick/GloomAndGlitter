@@ -144,7 +144,9 @@ public sealed class TitleScene : Scene
         sb.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: Game.RenderTransform);
         Ui.Rect(sb, assets, new Rectangle(0, 0, 480, 270), new Color(14, 14, 27));
         fancy.DrawTitleArtwork(sb, _time);
+        sb.End();
 
+        sb.Begin(samplerState: SamplerState.PointClamp, transformMatrix: Game.RenderTransform);
         var font = assets.Font;
         var dim = new Color(159, 147, 181);
         var cream = new Color(241, 216, 193);
@@ -239,6 +241,9 @@ public sealed class CreditsScene : Scene
             var count = a.Bosses["vauclair"];
             sb.Draw(count[(int)(_time * 3) % 4], new Vector2(270, 240), null, Color.White, 0, new Vector2(32, 64), 1, SpriteEffects.FlipHorizontally, 0);
         }
+
+        sb.End();
+        sb.Begin(samplerState: SamplerState.PointClamp, transformMatrix: Game.RenderTransform);
 
         float scroll = _time * 16;
         for (int n = 0; n < Lines.Length; n++)

@@ -46,7 +46,19 @@ public sealed partial class GameplayScene
         sb.Begin(samplerState: sampler, transformMatrix: view);
         DrawTiles(sb, tiles, fancy is not null);
         DrawProps(sb, a);
-        foreach (var p in Pickups) p.Draw(sb, a, Time);
+        if (fancy is not null && Pickups.Count > 0)
+        {
+            // Inventory art is pixel-aligned even when the world uses filtered photo textures.
+            sb.End();
+            sb.Begin(samplerState: SamplerState.PointClamp, transformMatrix: view);
+            foreach (var pickup in Pickups) pickup.Draw(sb, a, Time);
+            sb.End();
+            sb.Begin(samplerState: sampler, transformMatrix: view);
+        }
+        else
+        {
+            foreach (var pickup in Pickups) pickup.Draw(sb, a, Time);
+        }
         foreach (var e in Enemies) e.Draw(sb, a, Time);
         Boss?.Draw(sb, a, Time);
         DrawAttack(sb, a);
@@ -115,7 +127,7 @@ public sealed partial class GameplayScene
         sb.End();
 
         // ---- 4. HUD and overlays
-        sb.Begin(samplerState: sampler, transformMatrix: presentation);
+        sb.Begin(samplerState: SamplerState.PointClamp, transformMatrix: presentation);
         DrawHud(sb, a);
         _overlay?.Draw(sb);
         if (_fade > 0) Ui.Rect(sb, a, new Rectangle(0, 0, VW, VH), Color.Black * _fade);
@@ -127,10 +139,18 @@ public sealed partial class GameplayScene
         int width = Game.Final.Width, height = Game.Final.Height;
         if (_sceneRt.Width == width && _sceneRt.Height == height) return;
         var gd = Game.GraphicsDevice;
+        var scene = new RenderTarget2D(gd, width, height);
+        RenderTarget2D light;
+        try { light = new RenderTarget2D(gd, width, height); }
+        catch
+        {
+            scene.Dispose();
+            throw;
+        }
         _sceneRt.Dispose();
         _lightRt.Dispose();
-        _sceneRt = new RenderTarget2D(gd, width, height);
-        _lightRt = new RenderTarget2D(gd, width, height);
+        _sceneRt = scene;
+        _lightRt = light;
     }
 
     private void DrawParallax(SpriteBatch sb, Texture2D tex, float factor, Color tint)
@@ -392,7 +412,7 @@ public sealed partial class GameplayScene
         a.Font.DrawShadow(sb, State.Glitter.ToString(), new Vector2(20, 29), new Color(255, 230, 140));
         int abilityX = 60;
         foreach (var ab in new[] { "sashay", "strut", "bomb" })
-            if (State.Has(ab)) { sb.Draw(a.Icons[ab], new Rectangle(abilityX, 28, 10, 10), Color.White); abilityX += 12; }
+            if (ab == "sashay" || State.Has(ab)) { sb.Draw(a.Icons[ab], new Rectangle(abilityX, 28, 10, 10), Color.White); abilityX += 12; }
         var lname = Level.Def.Name;
         a.Font.DrawShadow(sb, lname, new Vector2(VW - 6 - a.Font.Measure(lname).X, 6), Ui.Dim);
         if (Player.BuffTime > 0) a.Font.DrawShadow(sb, $"Latte {Player.BuffTime:0}s", new Vector2(140, 8), new Color(230, 200, 160));
