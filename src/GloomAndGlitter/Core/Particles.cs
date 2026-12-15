@@ -1,3 +1,4 @@
+using GloomAndGlitter.Art;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -84,6 +85,23 @@ public sealed class Particles
             var col = p.Rainbow ? ColorUtil.Rainbow(time * 2 + i * 0.13f) : p.Color;
             float alpha = MathF.Min(1, t * 2);
             var pos = new Vector2(MathF.Round(p.Pos.X), MathF.Round(p.Pos.Y));
+            if (a.Fancy is { } fancy)
+            {
+                pos = p.Pos;
+                switch (p.Kind)
+                {
+                    case ParticleKind.Sparkle:
+                    case ParticleKind.Ember:
+                        fancy.DrawProp(sb, FancyArt.Prop.Glint, pos, p.Size * (3.5f + t * 5), col * alpha, p.Rot, 0.5f);
+                        continue;
+                    case ParticleKind.Heart:
+                        fancy.DrawProp(sb, FancyArt.Prop.Heart, pos, p.Size * (4.5f + t * 2.5f), col * alpha, p.Rot * 0.2f, 0.5f);
+                        continue;
+                    case ParticleKind.Ring:
+                        FancyArt.Disc(sb, a.Light, pos, new Vector2(170, 75) * p.Size * (1.25f - t), col * (alpha * 0.35f));
+                        continue;
+                }
+            }
             switch (p.Kind)
             {
                 case ParticleKind.Sparkle:

@@ -34,6 +34,8 @@ public sealed class Camera
         return new Vector2(Math.Clamp(p.X, 0, maxX), Math.Clamp(p.Y, 0, maxY));
     }
 
+    internal Matrix SmoothView() => Matrix.CreateTranslation(-Position.X + ShakeOffset.X, -Position.Y + ShakeOffset.Y, 0);
+
     /// <summary>Integer-snapped view transform for crisp pixels.</summary>
     public Matrix View(float parallax = 1f) =>
         Matrix.CreateTranslation(MathF.Round(-Position.X * parallax + ShakeOffset.X), MathF.Round(-Position.Y * parallax + ShakeOffset.Y), 0);

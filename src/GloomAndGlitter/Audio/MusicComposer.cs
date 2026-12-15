@@ -42,13 +42,21 @@ public static class MusicComposer
         return [ScaleNote(root, degree, dominant), ScaleNote(root, degree + 2, dominant), ScaleNote(root, degree + 4, dominant)];
     }
 
-    public static float[] Compose(string track)
+    public static float[] Compose(string track) => Compose(track, fancy: false);
+
+    internal static float[] Compose(string track, bool fancy)
     {
         var st = StyleFor(track);
         var rng = new Random(st.Seed);
         double spb = 60.0 / st.Bpm;
         int bars = st.Prog.Length;
         var buf = new float[(int)(bars * 4 * spb * Rate)];
+        var acousticRng = new Random(st.Seed * 193 + 59);
+        void Note(float[] output, double start, double duration, float pitch, Inst voice, float volume, Random legacyRng)
+        {
+            if (fancy) FancyAudio.Note(output, start, duration, pitch, voice, volume, acousticRng);
+            else Synth.Note(output, start, duration, pitch, voice, volume, legacyRng);
+        }
 
         double[][] rhythms = [[2, 2], [1, 1, 2], [1.5, 0.5, 2], [1, 1, 1, 1], [3, 1], [4], [0.5, 0.5, 1, 2], [2, 1, 1]];
         int leadDegree = 7;
@@ -132,6 +140,7 @@ public static class MusicComposer
                 }
         }
 
-        return Reverb(buf, st.ReverbMix, st.Room, wrap: true);
+        if (fancy) FancyAudio.AddAmbience(buf, track);
+        return Reverb(buf, fancy ? st.ReverbMix * 0.72f : st.ReverbMix, st.Room, wrap: true);
     }
 }

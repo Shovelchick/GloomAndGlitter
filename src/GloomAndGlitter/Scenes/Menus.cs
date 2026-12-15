@@ -228,7 +228,9 @@ public sealed class ShopMenu : IOverlay
         Ui.Rect(sb, a, new Rectangle(0, 0, GlitterGame.VirtualWidth, GlitterGame.VirtualHeight), new Color(4, 0, 8) * 0.7f);
         var panel = new Rectangle(40, 20, 400, 230);
         Ui.Panel(sb, a, panel, _time);
-        sb.Draw(a.Portraits["hemlock"], new Rectangle(panel.X + 8, panel.Y + 8, 64, 64), Color.White);
+        var portrait = new Rectangle(panel.X + 8, panel.Y + 8, 64, 64);
+        if (a.Fancy is { } fancy) fancy.DrawPortrait(sb, "hemlock", portrait);
+        else sb.Draw(a.Portraits["hemlock"], portrait, Color.White);
         f.DrawShadow(sb, "MADAME HEMLOCK'S CRYPT BOUTIQUE", new Vector2(panel.X + 80, panel.Y + 10), new Color(160, 255, 140));
         int y = panel.Y + 24;
         foreach (var l in f.Wrap(_line, 300)) { f.DrawShadow(sb, l, new Vector2(panel.X + 80, y), Ui.Bone); y += 10; }

@@ -7,11 +7,12 @@
     <AssemblyName>GloomAndGlitter</AssemblyName>
     <RootNamespace>GloomAndGlitter</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <Version>0.0.1</Version>
+    <Version>0.0.2</Version>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
+    <None Update="Content/Fancy/*.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

@@ -2,7 +2,7 @@
 
   <h1>Gloom &amp; Glitter</h1>
 
-  ![RELEASE](https://img.shields.io/badge/Release-0.0.1-teal)&nbsp;
+  ![Version 0.0.2](https://img.shields.io/badge/Version-0.0.2-teal)&nbsp;
   ![STAGE](https://img.shields.io/badge/ALPHA-red)&nbsp;
   ![LICENSE](https://img.shields.io/badge/License-Apache-blue)&nbsp;
   ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20MacOS%20%7C%20Linux-lightgrey)&nbsp;
@@ -67,9 +67,9 @@ music are gothic and sincere. The hero is loudly, joyfully, unapologetically gay
   Equipped gear changes Lux's sprite and portraits.
 * **Fabulous effects.** Rainbow afterimages, confetti and heart bursts, a stun-everything
   Pose, sparkle trails, a disco-synth sting on every pickup.
-* **Procedural gothic soundtrack.** Pipe organ, choir, bells, harpsichord and timpani tracks
-  for each setting and for bosses, composed at startup. Everything (art and audio) is
-  generated in code, with no external asset files.
+* **Two presentation modes.** Procedural uses pixel art and the original synthesized soundtrack.
+  Fancy adds high-resolution gothic textures and sprites, smooth movement, fog and lighting,
+  and a stereo soundtrack and effects mix modeled on acoustic instruments and foley.
 * Shop (Hemlock the undertaker), save/continue, settings (volume, window scale, fullscreen,
   screen shake), keyboard and gamepad.
 
@@ -82,10 +82,9 @@ music are gothic and sincere. The hero is loudly, joyfully, unapologetically gay
 
 ## How it works
 
-The game runs at a 480x270 virtual resolution, integer-scaled to the window. Sprites,
-tiles, portraits and backgrounds are painted pixel-by-pixel into textures at startup
-(`src/GloomAndGlitter/Art`), and music and sound effects are synthesized into PCM buffers
-(`src/GloomAndGlitter/Audio`). Levels are ASCII tile maps (`World/LevelMaps.cs`) linked by
+Both modes use a 480x270 gameplay canvas. Procedural renders at 480x270 with integer scaling.
+Fancy renders at 1440x810 using photo textures and smoother camera and sprite transforms.
+Music and sound effects in both modes are synthesized into PCM buffers. Levels are ASCII tile maps (`World/LevelMaps.cs`) linked by
 edges and doors. Saves are JSON in your user application-data folder.
 
 ## Getting started
@@ -118,6 +117,7 @@ To build with the .NET 10 SDK instead, add `-p:GgTargetFramework=net10.0`.
 | Wardrobe | I / Tab | Back |
 | Map | M | LB |
 | Pause | Esc | Start |
+| Switch Fancy and Procedural modes | F10 | |
 | Fullscreen | F11 / Alt+Enter | |
 
 ## Built with

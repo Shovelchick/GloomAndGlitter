@@ -1,4 +1,5 @@
 using GloomAndGlitter.Audio;
+using GloomAndGlitter.Art;
 using GloomAndGlitter.Core;
 using GloomAndGlitter.Scenes;
 using GloomAndGlitter.World;
@@ -348,9 +349,23 @@ public sealed class Boss
 
     public void Draw(SpriteBatch sb, Assets a, float time)
     {
-        if (_invisible > 0 && (int)(time * 30) % 3 != 0) return;
+        if (a.Fancy is null && _invisible > 0 && (int)(time * 30) % 3 != 0) return;
         if (_phase == Phase.Dead) return;
         var key = Def.Id == "vauclair" && Enraged ? "vauclair_enraged" : Def.Id;
+        if (a.Fancy is { } fancy)
+        {
+            var feet = Pos + new Vector2(Def.Width / 2f, Def.Height);
+            float opacity = _invisible > 0 ? 0.45f + 0.30f * MathF.Sin(time * 39) : 1;
+            if (_phase == Phase.Dying) opacity *= Math.Clamp(_timer / 2.2f, 0.12f, 1);
+            var color = Flash > 0 ? new Color(255, 131, 157) : Enraged ? new Color(255, 208, 222) : Color.White;
+            if (!Def.Flying)
+                FancyArt.Disc(sb, a.Light, feet, new Vector2(Def.Width * 1.55f, 7), Color.Black * 0.62f);
+            if (Enraged)
+                FancyArt.Disc(sb, a.Light, Center, new Vector2(Def.Width * 2.1f, Def.Height * 1.5f),
+                    new Color(147, 15, 45, 0) * (0.55f + 0.16f * MathF.Sin(time * 6)));
+            fancy.DrawBoss(sb, key, feet, Def.Height + 6, Facing, AnimTime, _phase == Phase.Attack, color * opacity);
+            return;
+        }
         var frames = a.Bosses[key];
         int f = (int)(AnimTime * (_phase == Phase.Attack ? 10 : 5)) % frames.Length;
         var pos = new Vector2(MathF.Round(Center.X), MathF.Round(Pos.Y + Def.Height));

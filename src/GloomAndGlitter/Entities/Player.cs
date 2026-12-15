@@ -270,6 +270,23 @@ public sealed class Player
 
     public void Draw(SpriteBatch sb, Assets a, float time)
     {
+        if (a.Fancy is { } fancy)
+        {
+            foreach (var img in _afterimages)
+            {
+                var color = ColorUtil.Rainbow(time * 3 + img.life * 4) * (img.life * 1.8f);
+                color.A = 0;
+                fancy.DrawLux(sb, img.anim, img.pos + new Vector2(PlayerMotor.Width / 2, PlayerMotor.Height),
+                    img.facing, time, 29, color);
+            }
+            float visibility = Invuln > 0 && HurtTime <= 0 && !Motor.IsDashing
+                ? 0.64f + 0.36f * MathF.Sin(time * 44) : 1;
+            var tint = BuffTime > 0 ? ColorUtil.Lerp(Color.White, new Color(255, 200, 132), 0.4f) : Color.White;
+            if (Motor.OnGround)
+                FancyArt.Disc(sb, a.Light, Motor.Feet + new Vector2(0, 0.5f), new Vector2(20, 4), Color.Black * 0.56f);
+            fancy.DrawLux(sb, Anim, Motor.Feet, Facing, AnimTime, 29, tint * visibility);
+            return;
+        }
         foreach (var img in _afterimages)
         {
             var tex = a.Player[img.anim][0];

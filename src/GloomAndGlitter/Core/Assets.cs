@@ -13,6 +13,8 @@ public sealed class Assets : IDisposable
     private readonly List<Texture2D> _owned = new();
     private readonly Dictionary<string, (Texture2D tiles, Texture2D far, Texture2D mid)> _areas = new();
     private PlayerLook? _look;
+    private FancyArt? _fancy;
+    internal FancyArt? Fancy { get; private set; }
 
     public Assets(GraphicsDevice gd)
     {
@@ -82,11 +84,22 @@ public sealed class Assets : IDisposable
         old.Dispose();
     }
 
+    internal void SetFancy(bool enabled)
+    {
+        if (enabled)
+        {
+            _fancy ??= new FancyArt(_gd);
+            _fancy.SetPlayerLook(_look ?? PlayerLook.Default);
+        }
+        Fancy = enabled ? _fancy : null;
+    }
+
     /// <summary>Repaints Lux (sprites and portraits) whenever the outfit changes.</summary>
     public void SetPlayerLook(PlayerLook look)
     {
         if (_look == look) return;
         _look = look;
+        _fancy?.SetPlayerLook(look);
         foreach (var frames in Player.Values) foreach (var f in frames) Replace(f);
         Player = PlayerArt.Build(look).ToDictionary(kv => kv.Key, kv => kv.Value.Select(Make).ToArray());
         foreach (var face in Enum.GetValues<PortraitArt.LuxFace>())
@@ -112,5 +125,6 @@ public sealed class Assets : IDisposable
     {
         foreach (var t in _owned) t.Dispose();
         Font.Texture.Dispose();
+        _fancy?.Dispose();
     }
 }

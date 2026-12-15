@@ -265,6 +265,22 @@ public sealed class Enemy
 
     public void Draw(SpriteBatch sb, Assets a, float time)
     {
+        if (a.Fancy is { } fancy)
+        {
+            bool centered = S.Flying || Kind == EnemyKind.Spider;
+            if (Kind == EnemyKind.Spider && Pos.Y + 18 > Home.Y)
+                sb.Draw(a.Pixel, new Vector2(Center.X, Home.Y - 8), null, new Color(200, 205, 223) * 0.58f,
+                    0, Vector2.Zero, new Vector2(0.45f, Pos.Y - Home.Y + 18), SpriteEffects.None, 0);
+            var foot = Pos + new Vector2(S.W / 2f, S.H);
+            var tint = Kind == EnemyKind.Wraith ? Color.White * (0.67f + 0.23f * MathF.Sin(time * 3)) : Color.White;
+            if (Kind == EnemyKind.Gargoyle && State == 0) tint = new Color(170, 170, 184);
+            if (Flash > 0) tint = ColorUtil.Lerp(tint, new Color(255, 141, 173), 0.68f);
+            if (!centered)
+                FancyArt.Disc(sb, a.Light, foot, new Vector2(S.W * 1.5f, 4), Color.Black * 0.50f);
+            fancy.DrawEnemy(sb, Kind, centered ? Center : foot, Facing, AnimTime, S.H + 3,
+                centered, Kind != EnemyKind.Gargoyle || State != 0, MathF.Abs(Vel.X), tint);
+            return;
+        }
         var frames = a.Enemies[Kind];
         float fps = Kind switch { EnemyKind.Bat or EnemyKind.Crow => 12, EnemyKind.Hound => State == 2 ? 14 : 6, _ => 6 };
         int f = Kind == EnemyKind.Skeleton && State == 3 ? 3
