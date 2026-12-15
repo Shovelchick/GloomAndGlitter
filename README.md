@@ -1,304 +1,140 @@
-<!--
-  README.md template for source code repositories.
--->
-
-<!-- [PROJECT WARNING] =========================================================
-* Project warning
----------------------------------------------------------------------------- -->
-
-> [!WARNING]
-> This is a warning everyone should see, or remove this section entirely.
-
-<!--
-This divider separates the this section from the rest of the README. If you are
-not using the this section, comment this divider out.
---->
-***
-
-<!-- ===================================================== [PROJECT WARNING] -->
-
-<!-- [PROJECT INTRO] ===========================================================
-* Project logo
-  There are references for both a "light" and "dark" images. The dark image
-  should have a background of HEX #0d1117, to match the dark mode of GitHub.
-  The light image is the fallback.
-* Project title
-  Optional, depending on whether the project title is already clear from logo.
-* Project catchphrase!
-  Optional, if having a catchphrase fits the project.
-* Project badges
----------------------------------------------------------------------------- -->
-
 <div align="center">
 
-  <img src=".github/logo/RepositoryTemplate-672x440.png" alt="Repository Template">
+  <h1>Gloom &amp; Glitter</h1>
 
-  <h1>Source Code Repository README.md Template</h1>
-
-  ![RELEASE](https://img.shields.io/badge/Release\/Version-YY.MM.0.0-teal)&nbsp;
-  ![STAGE](https://img.shields.io/badge/ALPHA/BETA-red)&nbsp; <!-- Alpha = Red, Beta = Yellow, Stable = Green -->
+  ![RELEASE](https://img.shields.io/badge/Release-0.0.1-teal)&nbsp;
+  ![STAGE](https://img.shields.io/badge/ALPHA-red)&nbsp;
   ![LICENSE](https://img.shields.io/badge/License-Apache-blue)&nbsp;
-  ![Build](https://img.shields.io/badge/Build-Passing-brightgreen)
   ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20MacOS%20%7C%20Linux-lightgrey)&nbsp;
 
-  <h3>Catchrphrase goes here!</h3>
+  <h3>A gothic Metroidvania, served with a side of sequins.</h3>
 
 </div>
 
 ***
-
-<!-- ======================================================= [PROJECT INTRO] -->
-
-<!-- [PROJECT DETAIL] ==========================================================
-* Project screenshot
-  There are references for both a "light" and "dark" images. The dark image
-  should have a background of HEX #0d1117, to match the dark mode of GitHub.
-  The light image is the fallback.
----------------------------------------------------------------------------- -->
 
 <div align="center">
 
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/repository/readme/screenshot01-dark.jpg">
-    <source media="(prefers-color-scheme: light)" srcset=".github/repository/readme/screenshot01-light.jpg">
-    <img alt="Fallback image description" src=".github/repository/readme/screenshot01-light.jpg">
-  </picture>
-  <h6>The Screenshot</h6>
+  <img alt="Lux running through the Nave of Ash" src=".github/repository/readme/03_nave_run.png" width="720">
+  <h6>Lux, in full sequins, in the Nave of Ash</h6>
 
 </div>
 
-<!--
-This divider separates the this section from the rest of the README. If you are
-not using the this section, comment this divider out.
---->
 ***
-
-<!-- [HORIZONTAL MENU] =========================================================
-* Horizontal menu (top)
-  Contains components that aren't in/don't belong in the table of contents.
----------------------------------------------------------------------------- -->
 
 <h6 align="center">
 
-  [WEBSITE](URL)&nbsp;&bull;&nbsp;[DEMO](URL)&nbsp;&bull;&nbsp;[MANUAL](docs/man/README.md)&nbsp;&bull;&nbsp;[CHANGELOG](docs/CHANGELOG.md)&nbsp;&bull;&nbsp;[ROADMAP](docs/ROADMAP.md)&nbsp;&bull;&nbsp;[KNOWN ISSUES](docs/KNOWN-ISSUES.md)
+  [CHANGELOG](docs/CHANGELOG.md)&nbsp;&bull;&nbsp;[ROADMAP](docs/ROADMAP.md)&nbsp;&bull;&nbsp;[KNOWN ISSUES](docs/KNOWN-ISSUES.md)&nbsp;&bull;&nbsp;[DEVELOPMENT](docs/dev/DEVELOPMENT.md)
 
 </h6>
 
-<!--
-This divider separates the this section from the rest of the README. If you are
-not using the this section, comment this divider out.
---->
 ***
 
-<!-- ===================================================== [HORIZONTAL MENU] -->
+| CONTENTS                                  |
+|-------------------------------------------|
+| [About Gloom &amp; Glitter](#about-gloom--glitter) |
+| [How it works](#how-it-works)             |
+| [Getting started](#getting-started)       |
+| [Usage](#usage)                           |
+| [Built with](#built-with)                 |
+| [License](#license)                       |
 
-<!-- [TABLE OF CONTENTS] =======================================================
-* The Table of Contents
-  The Table of Contents contains components that aren't in/don't belong in the
-  horizontal menu.
----------------------------------------------------------------------------- -->
-
-| CONTENTS                                    |
-|---------------------------------------------|
-| [About %ProjectName%](#about-%ProjectName%) |
-| [How it works](#how-it-works)               |
-| [Getting started](#getting-started)         |
-| [Installing](#installing)                   |
-| [Usage](#usage)                             |
-| [Acknowledgements](#acknowledgements)       |
-| [Related projects](#related-projects)       |
-| [License](#license)                         |
-
-<!--
-This divider separates the this section from the rest of the README. If you are
-not using the this section, comment this divider out.
---->
 ***
 
-<!-- =================================================== [TABLE OF CONTENTS] -->
+## About Gloom &amp; Glitter
 
-<!-- [PROJECT MESSAGE] =========================================================
-* Project message
-  Use for time-sensitive notices, deprecation warnings, or anything critical
-  that every visitor should see. Remove this section if not needed.
-============================================================================ -->
+The Valley of Eternal Night is dark, damp and deadly serious. Its gargoyles brood, its
+bishops chant, its vampire count has not smiled in four hundred years. Then **Lux** walks in:
+pompadour, rainbow sequin jacket, glitter heels and absolutely no indoor voice.
 
-> [!IMPORTANT]
-> Replace this with a message everyone should see, or remove this section entirely.
-
-<!--
-This divider separates the this section from the rest of the README. If you are
-not using the this section, comment this divider out.
---->
-***
-
-<!-- ===================================================== [PROJECT MESSAGE] -->
-
-<!-- [ABOUT] ===================================================================
-* About %ProjectName%
-  Describes the project in a few sentences
-* Features
-  List of project features
-* What's new
-  A summary of what's new in the latest release
----------------------------------------------------------------------------- -->
-
-## About %ProjectName%
-
-A brief description of the project, what it does, and who it's for. This should
-be a concise summary that gives readers a clear understanding of the project's
-purpose and value proposition.
+Gloom &amp; Glitter is an original 2D Metroidvania built with MonoGame. The world, monsters and
+music are gothic and sincere. The hero is loudly, joyfully, unapologetically gay.
 
 ### Features
 
-* Feature — What it does and why it matters.
-* Feature — What it does and why it matters.
-* Feature — What it does and why it matters.
+* **Four gothic settings, twelve levels.** The Ashen Cathedral, the Weeping Catacombs,
+  Thornwood Cemetery and the Crimson Spire, three interconnected rooms each, with save
+  mirrors, secrets and a map screen.
+* **Ability-gated exploration.** Sashay Leap (double jump), Strut Dash (dash through the
+  Mourning Veils) and Glitter Bombs (shatter cracked walls) open new routes.
+* **Eight boss and mini-boss fights**, each with pre-fight and defeat dialog with Lux and
+  a second, enraged phase: Vesper, Archdeacon Morrowgrave, the Ossuary Warden, Mother
+  Marrow, Blackfang, Selenne, the Hollowmere and Count Vauclair.
+* **Ten gothic enemy types**: bats, ghouls, skeletons, gargoyles, wraiths, spiders,
+  hellhounds, imps, revenant knights and crows.
+* **"The Wardrobe" inventory.** 12 weapons in five fighting styles (slash, thrust, whip,
+  spin, shot), 16 head/body/feet pieces, 8 accessories, 4 consumables, and key items.
+  Equipped gear changes Lux's sprite and portraits.
+* **Fabulous effects.** Rainbow afterimages, confetti and heart bursts, a stun-everything
+  Pose, sparkle trails, a disco-synth sting on every pickup.
+* **Procedural gothic soundtrack.** Pipe organ, choir, bells, harpsichord and timpani tracks
+  for each setting and for bosses, composed at startup. Everything (art and audio) is
+  generated in code, with no external asset files.
+* Shop (Hemlock the undertaker), save/continue, settings (volume, window scale, fullscreen,
+  screen shake), keyboard and gamepad.
 
-<!-- =============================================================== [ABOUT] -->
-
-<!-- [HOW IT WORKS] ============================================================
-* How it works
-  A high-level overview of how the project works.
-============================================================================= -->
+<div align="center">
+  <img alt="Title screen" src=".github/repository/readme/01_title.png" width="360">
+  <img alt="The Wardrobe" src=".github/repository/readme/06_wardrobe.png" width="360">
+  <img alt="Archdeacon Morrowgrave" src=".github/repository/readme/09_boss_morrowgrave_dialog.png" width="360">
+  <img alt="Count Vauclair" src=".github/repository/readme/11_boss_vauclair.png" width="360">
+</div>
 
 ## How it works
 
-A blurb describing how the project works at a high level.
-
-<!-- ========================================================= [HOW IT WORKS] -->
-
-<!-- [GETTING STARTED] =========================================================
-* Before you begin
-  Any prerequisites, assumptions, or other information a user should know before
-  getting started.
-* Prerequisites/Requirements
-  List of software, hardware, or other requirements.
-
-  If this section is only comprised of prerequisites, it can be merged with the
-  About section.
-============================================================================ -->
+The game runs at a 480x270 virtual resolution, integer-scaled to the window. Sprites,
+tiles, portraits and backgrounds are painted pixel-by-pixel into textures at startup
+(`src/GloomAndGlitter/Art`), and music and sound effects are synthesized into PCM buffers
+(`src/GloomAndGlitter/Audio`). Levels are ASCII tile maps (`World/LevelMaps.cs`) linked by
+edges and doors. Saves are JSON in your user application-data folder.
 
 ## Getting started
-
-A quick overview of how to get started with the project.
-
-### Before you begin
-
-Any assumptions, or other information a user should know before
 
 ### Requirements
 
 | Requirement | Minimum version | Notes |
 |-------------|-----------------|-------|
-| Requirement |                 |       |
-| Requirement |                 |       |
-| Requirement |                 |       |
-
-<!-- [INSTALLING] =========================================================
-* Installing
-  Step-by-step instructions for installing the project on supported platforms.
-
-  This section may contain the Prerequisites.
-
-  In general, this should be a quick overview of the installation process,
-  with a link to docs/man/README.md.
-============================================================================ -->
-
-## Installing
-
-Quick summary of installation instructions, or link to the Installing documentation.
-
-<!-- ========================================================== [INSTALLING] -->
-
-<!-- [USAGE] ===================================================================
-* Usage
-  Step-by-step instructions for using the project on supported platforms.
-  Remove OS sections that are not supported.
-
-  In general, this should be a quick overview of the usage process,
-  with a link to docs/man/README.md.
-============================================================================ -->
-
-<!-- [SETUP] ===================================================================
-* Setup
-  Step-by-step instructions for setting up the project on supported platforms.
-  Remove OS sections that are not supported.
-
-  In general, this should be a quick overview of the setup process,
-  with a link to docs/man/README.md.
-============================================================================ -->
-
-<!-- =============================================================== [SETUP] -->
+| .NET SDK    | 11.0            | The project targets `net11.0` and C# 15. See the note below for .NET 10. |
+| OpenGL      | 3.0             | MonoGame DesktopGL. |
+| OpenAL      | any             | For audio. The game runs silently if no audio device is found. |
 
 ## Usage
 
-Step-by-step instructions for using the project on supported platforms.
+```sh
+dotnet run --project src/GloomAndGlitter -c Release
+```
 
-<!-- =============================================================== [USAGE] -->
+To build with the .NET 10 SDK instead, add `-p:GgTargetFramework=net10.0`.
 
-<!-- [DOCUMENTATION] ===========================================================
-* Documentation
-  A quick overview of the documentation.
-============================================================================ -->
-
-## Documentation
-
-Documentation is available.
-
-<!-- ======================================================= [DOCUMENTATION] -->
-
-<!-- [ACKNOWLEDGEMENTS] ========================================================
-* Acknowledgements
-  List of acknowledgements, or remove this section if there are none.
-============================================================================ -->
-
-## Acknowledgements
-
-None.
-
-<!-- ==================================================== [ACKNOWLEDGEMENTS] -->
-
-<!-- [RELATED PROJECTS] ========================================================
-* Related projects
-  List of related projects, or remove this section if there are none.
-============================================================================ -->
+| Action | Keyboard | Gamepad |
+|--------|----------|---------|
+| Move | Arrows / WASD | D-pad / left stick |
+| Jump (double jump once unlocked) | Z / Space | A |
+| Attack (hold Up to attack upward) | X / J | X |
+| Dash | C / K / Left Shift | RT / RB |
+| Glitter Bomb | V / L | B |
+| Pose (stuns nearby enemies) | T / P | Y |
+| Interact (doors, mirrors, shop) | Up / W / E | Up |
+| Wardrobe | I / Tab | Back |
+| Map | M | LB |
+| Pause | Esc | Start |
+| Fullscreen | F11 / Alt+Enter | |
 
 ## Built with
 
-* [Technology or framework](URL)  - Role it plays in the project.
-* [Technology or framework](URL)  - Role it plays in the project.
-* [Technology or framework](URL)  - Role it plays in the project.
-
-## Related projects
-
-None.
-
-<!-- ==================================================== [RELATED PROJECTS] -->
-
-<!-- [LICENSE] =================================================================
-* License
-  The license under which the project is distributed.
-============================================================================ -->
+* [MonoGame](https://monogame.net) 3.8 (DesktopGL) - Windowing, rendering, input and audio playback.
+* [.NET](https://dotnet.microsoft.com) - Runtime and SDK.
+* [xUnit](https://xunit.net) - Tests, including a physics-based reachability check of every level.
 
 ## License
 
-Copyright &copy; 2026 [%Owner%](https://github.com/%Owner%)  
-Distributed under the [Apache 2.0 License](LICENSE)  
-
-<!-- ============================================================= [LICENSE] -->
+Copyright &copy; 2026  
+Distributed under the [Apache 2.0 License](LICENSE)
 
 ***
 
-<!-- [HORIZONTAL MENU] =========================================================
-* Horizontal menu (bottom)
-  Contains components that aren't in/don't belong in the table of contents.
----------------------------------------------------------------------------- -->
-
 <h6 align="center">
 
-  [FAQ](docs/FAQ.md)&nbsp;&bull;&nbsp;[DEVELOPMENT](docs/DEVELOPMENT.md)&nbsp;&bull;&nbsp;[API](docs/api/README.md)&nbsp;&bull;&nbsp;[SUPPORT](docs/SUPPORT.md)&nbsp;&bull;&nbsp;[NOTICES](docs/NOTICES.md)
+  [DEVELOPMENT](docs/dev/DEVELOPMENT.md)&nbsp;&bull;&nbsp;[KNOWN ISSUES](docs/KNOWN-ISSUES.md)
 
 </h6>
-
-<!-- ===================================================== [HORIZONTAL MENU] -->

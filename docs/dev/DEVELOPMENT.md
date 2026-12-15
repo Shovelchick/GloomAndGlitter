@@ -1,40 +1,56 @@
-❰ [Back to repository main page](../README.md)
+❰ [Back to repository main page](../../README.md)
 
 <div align="center">
 
-  <h1>%RepositoryName%: Development</h1>
+  <h1>Gloom &amp; Glitter: Development</h1>
 
 </div>
 
-A blurb about development goes here.
+## Layout
 
-## Contributing
+| Path | Contents |
+|------|----------|
+| `src/Directory.Build.props` | Target framework (`GgTargetFramework`, default `net11.0`) and C# version. |
+| `src/GloomAndGlitter/Core` | Game loop helpers: input, pixel font, particles, camera, asset cache. |
+| `src/GloomAndGlitter/Art` | Procedural pixel art: tiles, backgrounds, hero, enemies, bosses, portraits, icons. |
+| `src/GloomAndGlitter/Audio` | Synthesizer, music composer, SFX bank, playback. |
+| `src/GloomAndGlitter/World` | Tile maps, level/area/door data. |
+| `src/GloomAndGlitter/Entities` | Player physics and combat, enemies, bosses, projectiles. |
+| `src/GloomAndGlitter/Items` | Item database and inventory. |
+| `src/GloomAndGlitter/Dialog` | All dialog scripts. |
+| `src/GloomAndGlitter/Scenes` | Title, gameplay, menus, dialog box, credits, autopilot. |
+| `src/GloomAndGlitter/Save` | Game state and JSON save/settings. |
+| `src/GloomAndGlitter.Tests` | xUnit tests. |
+| `src/tools/maps.py` | Generates `World/LevelMaps.cs` from the ASCII level sources. |
 
-If you are interested in contributing to this project, please see the:
+## Build and test
 
-* [Code of conduct](https://github.com/APrettyCoolProgram/.github/blob/main/.github/CODE_OF_CONDUCT.md)
-* [Contributing guidelines](https://github.com/APrettyCoolProgram/.github/blob/main/.github/CONTRIBUTING.md)
-* [Issue templates](https://github.com/APrettyCoolProgram/.github/blob/main/.github/ISSUE_TEMPLATE/)
-* [Pull request template](https://github.com/APrettyCoolProgram/.github/blob/main/.github/PULL_REQUEST_TEMPLATE/)
+```sh
+dotnet build src/GloomAndGlitter.slnx
+dotnet test  src/GloomAndGlitter.slnx
+```
 
-## Contributing
+Add `-p:GgTargetFramework=net10.0` to use the .NET 10 SDK.
 
-%ProjectName% is an open source project, and contributions are welcome.
+`LevelTests` simulates the real player physics with scripted inputs to prove every door,
+chest, save mirror and boss is reachable with the abilities available at that point. Set
+`GG_ART_OUT=<dir>` when running tests to dump contact sheets of all generated art.
 
-Please follow these steps:
+## Autopilot modes
 
-1. **Search existing issues** before opening a new one to avoid duplicates.
-2. **Open an issue** to discuss the change you want to make.
-3. **Fork the repository** and create a feature branch from `main`.
-4. **Make your changes** — keep commits focused and write clear commit messages.
-5. **Run the test suite** and ensure all tests pass before submitting.
-6. **Open a pull request** against `main` and fill in the pull request template.
+* `--capture <dir>`: plays a scripted tour and saves screenshots.
+* `--bossrush <dir>`: fights every boss in order with a bot and prints PASS/FAIL and time.
+* `GG_SAVE_DIR=<dir>`: overrides the save folder (useful for both modes).
 
-* [Code of conduct](https://github.com/APrettyCoolProgram/.github/blob/main/.github/CODE_OF_CONDUCT.md)
-* [Contributing guidelines](https://github.com/APrettyCoolProgram/.github/blob/main/.github/CONTRIBUTING.md)
-* [Issue templates](https://github.com/APrettyCoolProgram/.github/blob/main/.github/ISSUE_TEMPLATE/)
-* [Pull request template](https://github.com/APrettyCoolProgram/.github/blob/main/.github/PULL_REQUEST_TEMPLATE/)
+Headless Linux example: `xvfb-run -a dotnet run --project src/GloomAndGlitter -- --bossrush /tmp/rush`
+
+## Level map legend
+
+`#` solid, `=` one-way platform, `^` spikes, `C` cracked wall (Glitter Bomb), `v` Mourning
+Veil (dash through), `X` boss arena barrier, `P` start, `W`/`E` edge spawns, `1`-`9` doors,
+`S` save mirror, `K` chest, `V` vendor, `t` torch, `B` boss; enemies `b` bat, `g` ghoul,
+`k` skeleton, `r` gargoyle, `w` wraith, `s` spider, `h` hound, `i` imp, `n` knight, `c` crow.
 
 ***
 
-❰ [Back to repository main page](../README.md)
+❰ [Back to repository main page](../../README.md)

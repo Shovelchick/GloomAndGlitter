@@ -2,15 +2,17 @@
 
 <div align="center">
 
-  <img src="../.github/logo/RepositoryTemplate-336x220.png" alt="Repository Template">
-
   <h1>Changelog</h1>
 
 </div>
 
-## RYY.MM (YYYY-MM-DD)
+## 0.0.1 (2026-12-15)
 
-> Please see the [release notes](rn/rn0.0.md) for more details.
+First playable build of Gloom &amp; Glitter: four settings, twelve levels, eight boss and
+mini-boss fights with dialog, the Wardrobe inventory, 12 weapons, armor and accessories, a
+shop, saves, map, settings and a procedural gothic soundtrack.
+
+> Please see the [release notes](rn/rn0.0.1.md) for more details.
 
 ***
 

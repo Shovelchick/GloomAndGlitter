@@ -2,13 +2,17 @@
 
 <div align="center">
 
-  <img src="../.github/logo/RepositoryTemplate-336x220.png" alt="Repository Template">
-
   <h1>Roadmap</h1>
 
 </div>
 
-Nothing to see here.
+* Verify the build and play on the .NET 11 SDK and C# 15 compiler.
+* Human playtest pass on difficulty, boss balance and economy.
+* Hand-tuned audio mix on real speakers/headphones.
+* More rooms per setting, optional side areas and more secrets.
+* Key rebinding and per-device control prompts.
+* Animated cutscene portraits and more Lux voice "barks".
+* Packaged builds for Windows, macOS and Linux.
 
 ***
 
